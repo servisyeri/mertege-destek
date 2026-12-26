@@ -1,4 +1,4 @@
-name: Mertege Destek Windows source verification
+name: Mertege Destek Windows candidate build
 on:
   push:
     branches: [main]
@@ -6,9 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  source-integrity:
+  windows-candidate:
     runs-on: mertege-destek-windows
-    timeout-minutes: 6
+    timeout-minutes: 45
     defaults:
       run:
         shell: cmd
@@ -24,3 +24,9 @@ jobs:
           SOURCE_SHA: ${{ gitea.sha }}
         run: >-
           "C:\MertegeLab\Python\python.exe" -X utf8 -c "import os,pathlib,subprocess; d=pathlib.Path('checkout-'+os.environ['SOURCE_SHA']); roots=[p for p in d.iterdir() if p.is_dir()]; assert len(roots)==1; subprocess.run([r'C:\MertegeLab\Python\python.exe','-X','utf8',str(roots[0]/'ci/verify_source.py')],check=True)"
+      - name: Compile unsigned Windows portable candidate and verify PE metadata
+        env:
+          SOURCE_SHA: ${{ gitea.sha }}
+          SOURCE_RUN_ID: ${{ gitea.run_id }}
+        run: >-
+          "C:\MertegeLab\Python\python.exe" -X utf8 -c "import os,pathlib,subprocess; d=pathlib.Path('checkout-'+os.environ['SOURCE_SHA']); roots=[p for p in d.iterdir() if p.is_dir()]; assert len(roots)==1; subprocess.run([r'C:\MertegeLab\Python\python.exe','-X','utf8',str(roots[0]/'ci/build_windows_lab.py'),'--source-sha',os.environ['SOURCE_SHA'],'--run-id',os.environ['SOURCE_RUN_ID']],check=True)"

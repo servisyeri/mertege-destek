@@ -23,3 +23,20 @@ trial uses an ephemeral runner identity and EFS-encrypted SYSTEM-only storage
 inside the disposable guest. Runner daemon termination and identity state must
 be checked after the single job; one successful trial is not an always-on CI
 service or reboot-persistence acceptance.
+
+
+## Unsigned candidate compilation
+
+The third step invokes `ci/build_windows_lab.py`. It verifies every preserved
+source member against the exact downloaded commit before using the existing
+lab compiler workspace. It applies only the verified nine-file R6b overlay,
+runs Cargo, Flutter and portable packaging, restores the prior sources and
+verifies the full preserved source corpus again. Own native PE metadata must
+pass for the wrapper, runner and Rust DLL. A run-specific `ci-artifacts/`
+directory contains only the unsigned EXE, native metadata and provenance.
+
+Existing toolchain and build caches are reused; this is not a clean-room or
+bit-reproducible build claim. The script does not start the support client,
+read physical device profiles, install a service, sign a binary or publish a
+customer release. Artifact custody/upload after the job remains a separate
+recorded step until the native artifact integration is accepted.
