@@ -1,5 +1,13 @@
 # Mertege Destek
 
+**Ana kaynak:** https://git.mertege.cloud/platform/mertege-destek
+
+**GitHub aynası:** https://github.com/servisyeri/mertege-destek
+
+Değişiklikler, inceleme ve sürüm hazırlığı Gitea ana deposunda yürütülür. GitHub
+kopyası dağıtım/erişim aynasıdır; ana geliştirme veya dağıtım yetkisi oluşturmaz.
+Bu yeni depo için otomatik eşitleme henüz etkin değildir.
+
 RustDesk tabanlı, kullanıcı onaylı geçici Windows destek istemcisi.
 RustDesk upstream: https://github.com/rustdesk/rustdesk
 Bu proje RustDesk tarafından yayımlanan veya imzalanan resmî istemci değildir.
