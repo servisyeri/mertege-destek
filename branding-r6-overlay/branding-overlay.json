@@ -1,0 +1,56 @@
+{
+  "revision": 6,
+  "productVersion": "1.5.5.75",
+  "files": [
+    {
+      "path": "build.rs",
+      "beforeSha256": "64b1600c2ebd7988a0802ca60aa9ea05c16f22da4cba00284a3f0f8ed02abe46",
+      "sha256": "3ecc8208351934b489b57ab909a8a1bda526d78e18fb82024c7961cdfd54ec44"
+    },
+    {
+      "path": "libs/portable/build.rs",
+      "beforeSha256": "bde0743bc7410ce73155fe9c802dfa96ed5f6bd064f31015bc26f9c8a37df7b6",
+      "sha256": "0602406d588537079e9281100eb1bbbf8af77b59bf87e1cbbcc93d3ea12f786a"
+    },
+    {
+      "path": "flutter/windows/runner/Runner.rc",
+      "beforeSha256": "ed09220ae023cbadb84df303a22deb48f9c7bf33501676551f5c1bdb66da754d",
+      "sha256": "637337a84d1934a935bac09ff7cce4cc4f49f64008738054bae378d58a76be6b"
+    },
+    {
+      "path": "flutter/lib/desktop/pages/desktop_home_page.dart",
+      "beforeSha256": "6f61b454b47e4ef8c57633ec4e7e7a00ad64e606b51a783e5e3d2951211f6efd",
+      "sha256": "44cfde3f8e6fb328a10a218ddee607b3a50bab621fabbb0f6236689d3cb7cc78"
+    },
+    {
+      "path": "flutter/lib/common.dart",
+      "beforeSha256": "3f97317679b812aa474d36b6a23554d8a9aedaa0c9748b80a038b56074f63fd0",
+      "sha256": "5ccfc05b5532fa910d6acf2146480c7a51cf0754f8e4b89fb62ed12a3093bde5"
+    },
+    {
+      "path": "res/icon.ico",
+      "beforeSha256": "b8df0a6083a43f5602f7bfca1119fdc39ec5a83c3e89198831fe3416d678eb5b",
+      "sha256": "329b9a26400baa8398bf9c454e6ddd840812d9e9bf328d03561f3004d2e1d721"
+    },
+    {
+      "path": "flutter/windows/runner/resources/app_icon.ico",
+      "beforeSha256": "5a803ca35bd0ac91235706a34c9b27aef6a8d6abd00d351ad51da104a021db5e",
+      "sha256": "329b9a26400baa8398bf9c454e6ddd840812d9e9bf328d03561f3004d2e1d721"
+    },
+    {
+      "path": "res/icon.png",
+      "beforeSha256": "9dc3ea42b25890c70a1b31d37e89c39a02a4f2bbc1a7d80cbbf6859a40bb4973",
+      "sha256": "d848c8ccb58df923a24b818f70a1b31e636959581410cebb562b688c66519446"
+    },
+    {
+      "path": "flutter/assets/mertege_support.png",
+      "beforeSha256": null,
+      "sha256": "d848c8ccb58df923a24b818f70a1b31e636959581410cebb562b688c66519446"
+    }
+  ],
+  "authPolicyChanged": false,
+  "servicePolicyChanged": false,
+  "built": false,
+  "signed": false,
+  "customerAccepted": false
+}

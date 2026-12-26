@@ -1,0 +1,32 @@
+{
+  "revision": 4,
+  "upstream": "c8fcee54fa301850cbe22190e0c2dc38ba4f67bf",
+  "files": [
+    {
+      "path": "libs/hbb_common/src/config.rs",
+      "sha256": "9be119524fed3ddec26e7214c3999f0627ba3a814ff4d6e2aed5926b948b1022"
+    },
+    {
+      "path": "libs/portable/src/main.rs",
+      "sha256": "962e51814b70fba8c1bcdd92fa4ec8f03aba565fcf037128aae5ce7a45632781"
+    },
+    {
+      "path": "src/privacy_mode/win_topmost_window.rs",
+      "sha256": "4656c41faab82edc276a3607182205313ccdffdfc6de84f1a92b5689705d10b7"
+    },
+    {
+      "path": "flutter/lib/desktop/widgets/tabbar_widget.dart",
+      "sha256": "d2f2834ba78735d2f135a4b563a9d4564798657a755231a3042bb110a0112850"
+    },
+    {
+      "path": "src/common.rs",
+      "sha256": "62dd4afe60f965d286353b93c8de6edd73d40194ad6188f1e676535dfca2cd8c"
+    },
+    {
+      "path": "flutter/lib/desktop/pages/desktop_home_page.dart",
+      "sha256": "6f61b454b47e4ef8c57633ec4e7e7a00ad64e606b51a783e5e3d2951211f6efd"
+    }
+  ],
+  "compiled": false,
+  "endToEndAccepted": false
+}

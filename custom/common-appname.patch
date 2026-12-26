@@ -1,0 +1,51 @@
+diff --git a/src/config.rs b/src/config.rs
+index 3a84920..f30686e 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -68,7 +68,7 @@ lazy_static::lazy_static! {
+     static ref ONLINE: Mutex<HashMap<String, i64>> = Default::default();
+     pub static ref PROD_RENDEZVOUS_SERVER: RwLock<String> = RwLock::new("".to_owned());
+     pub static ref EXE_RENDEZVOUS_SERVER: RwLock<String> = Default::default();
+-    pub static ref APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned());
++    pub static ref APP_NAME: RwLock<String> = RwLock::new("MertegeDestek".to_owned());
+     static ref KEY_PAIR: Mutex<Option<KeyPair>> = Default::default();
+     static ref USER_DEFAULT_CONFIG: RwLock<(UserDefaultConfig, Instant)> = RwLock::new((UserDefaultConfig::load(), Instant::now()));
+     pub static ref NEW_STORED_PEER_CONFIG: Mutex<HashSet<String>> = Default::default();
+@@ -497,8 +497,25 @@ fn patch(path: PathBuf) -> PathBuf {
+ 
+ impl Config2 {
+     fn load() -> Config2 {
++        let support_first_run = *APP_NAME.read().unwrap() == "MertegeDestek";
++        let support_first_run = support_first_run && !Self::file().exists();
+         let mut config = Config::load_::<Config2>("2");
+         let mut store = false;
++        // Seed only this independently named client's new profile. Never import or
++        // change an installed RustDesk profile or its remembered credentials.
++        if support_first_run {
++            for (key, value) in [
++                ("custom-rendezvous-server", "rustdesk.mertege.cloud"),
++                ("relay-server", "rustdesk.mertege.cloud:21117"),
++                ("key", "+BSZqcXLNV9B7oUt6SDhRYH0WsEEA89Kqbryr7WtcGQ="),
++                ("approve-mode", "click"),
++                ("direct-server", "N"),
++                ("enable-lan-discovery", "N"),
++            ] {
++                config.options.insert(key.to_owned(), value.to_owned());
++            }
++            store = true;
++        }
+         if let Some(mut socks) = config.socks {
+             let (password, _, store2) =
+                 decrypt_str_or_original(&socks.password, PASSWORD_ENC_VERSION);
+@@ -1205,6 +1222,11 @@ impl Config {
+     }
+ 
+     fn get_auto_id() -> Option<String> {
++        // The temporary support client must not reuse the installed client's MAC-based ID.
++        // Its first ID is stored only in the separate MertegeDestek profile.
++        if *APP_NAME.read().unwrap() == "MertegeDestek" {
++            return Some(rand::thread_rng().gen_range(1_000_000_000..2_000_000_000).to_string());
++        }
+         #[cfg(any(target_os = "android", target_os = "ios"))]
+         {
+             return Some(

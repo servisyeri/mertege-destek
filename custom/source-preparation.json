@@ -1,0 +1,20 @@
+{
+  "upstream": "c8fcee54fa301850cbe22190e0c2dc38ba4f67bf",
+  "common": "4aa4ed26519b15ede45ca3fa5b955c687b4cd3ae",
+  "app_name": "MertegeDestek",
+  "windows_profile": "%APPDATA%/MertegeDestek/config/MertegeDestek2.toml",
+  "main_ipc": "\\\\.\\pipe\\MertegeDestek\\query",
+  "signature_verification_unchanged": true,
+  "inner_executable_required": "MertegeDestek.exe",
+  "additional_private_helper_name": "RuntimeBroker_mertegedestek.exe",
+  "compiled": false,
+  "coexistence_tested": false,
+  "patches": {
+    "common-appname.patch": "2791b961932c245aceece92845059170fef90afa5c466951dc076f224bebb95d",
+    "portable-prefix.patch": "e29649c385a16e96a73035f44fd8086da34bf8be4e39fab53ba853c05e272fb7",
+    "application-namespace.patch": "d6782abc419905d10162930e83b63ea2d71e0fda1dde6d2c9b9f4f76522df7d0"
+  },
+  "initial_id": "Independent random numeric ID, persisted only in MertegeDestek profile; stock MAC-based ID unchanged",
+  "first_launch": "Compiled first-run seeding for the new MertegeDestek profile only; no external customer key entry. Release signing guard retained.",
+  "window_close": "Windows MertegeDestek main window close exits its own process; stock RustDesk hide behavior unchanged. Runtime exit test pending."
+}

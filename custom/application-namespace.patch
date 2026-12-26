@@ -1,0 +1,120 @@
+diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
+index 71e3ede..2a7fa33 100644
+--- a/flutter/lib/desktop/pages/desktop_home_page.dart
++++ b/flutter/lib/desktop/pages/desktop_home_page.dart
+@@ -91,7 +91,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+       ),
+       buildTip(context),
+       if (!isOutgoingOnly) buildIDBoard(context),
+-      if (!isOutgoingOnly) buildPasswordBoard(context),
++      if (!isOutgoingOnly && bind.mainGetAppNameSync() != 'MertegeDestek') buildPasswordBoard(context),
+       FutureBuilder<Widget>(
+         future: Future.value(
+             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
+@@ -179,6 +179,22 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+   }
+ 
+   buildRightPane(BuildContext context) {
++    if (isWindows && bind.mainGetAppNameSync() == 'MertegeDestek') {
++      return Padding(
++        padding: const EdgeInsets.all(32),
++        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
++          Text('Mertege Destek', style: Theme.of(context).textTheme.headlineMedium),
++          const SizedBox(height: 24),
++          const Text('1. Soldaki ID numarasını destek ekibine iletin.\n\n'
++              '2. Bağlantı isteği geldiğinde kişiyi kontrol edip Onayla / Accept düğmesine basın.\n\n'
++              'Yalnızca güvendiğiniz destek isteğini onaylayın. Kalıcı parola girmeniz veya kurulum yapmanız gerekmez.\n\n'
++              'Görüşme bitince bu pencereyi X ile kapatın. Destek bağlantısı sonlanır.'),
++          const Spacer(),
++          OnlineStatusWidget(),
++          const SizedBox(height: 12),
++        ]),
++      );
++    }
+     return Container(
+       color: Theme.of(context).scaffoldBackgroundColor,
+       child: ConnectionPage(),
+@@ -428,6 +444,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+   }
+ 
+   Widget buildHelpCards(String updateUrl) {
++    // The temporary support client never recommends persistent installation.
++    if (isWindows && bind.mainGetAppNameSync() == 'MertegeDestek') {
++      return systemError.isNotEmpty
++          ? buildInstallCard('', systemError, '', () {})
++          : const Offstage();
++    }
+     if (isWindows &&
+         !bind.isDisableInstallation() &&
+         bind.mainIsInstalled() &&
+diff --git a/flutter/lib/desktop/widgets/tabbar_widget.dart b/flutter/lib/desktop/widgets/tabbar_widget.dart
+index 76c9316..7c69669 100644
+--- a/flutter/lib/desktop/widgets/tabbar_widget.dart
++++ b/flutter/lib/desktop/widgets/tabbar_widget.dart
+@@ -1,4 +1,5 @@
+ import 'dart:async';
++import 'dart:io' show exit;
+ import 'dart:math';
+ import 'dart:ui' as ui;
+ 
+@@ -442,7 +443,15 @@ class _DesktopTabState extends State<DesktopTab>
+ 
+   @override
+   void onWindowClose() async {
+-    mainWindowClose() async => await windowManager.hide();
++    mainWindowClose() async {
++      // Closing the temporary Windows support client must end its session,
++      // rather than leave an invisible listener in the notification area.
++      if (isWindows && bind.mainGetAppNameSync() == 'MertegeDestek') {
++        await windowManager.destroy();
++        exit(0);
++      }
++      await windowManager.hide();
++    }
+     notMainWindowClose(WindowController windowController) async {
+       if (controller.length != 0) {
+         debugPrint("close not empty multiwindow from taskbar");
+diff --git a/libs/portable/src/main.rs b/libs/portable/src/main.rs
+index 34dff54..622b399 100644
+--- a/libs/portable/src/main.rs
++++ b/libs/portable/src/main.rs
+@@ -18,7 +18,7 @@ const APP_METADATA: &[u8] = &[];
+ const APP_METADATA_CONFIG: &str = "meta.toml";
+ const META_LINE_PREFIX_TIMESTAMP: &str = "timestamp = ";
+ const META_LINE_PREFIX_FILE: &str = "file = ";
+-const APP_PREFIX: &str = "rustdesk";
++const APP_PREFIX: &str = "mertegedestek";
+ #[cfg(windows)]
+ const VERIFIED_UPDATE_FILE_PREFIX: &str = "rustdesk-verified-";
+ const APPNAME_RUNTIME_ENV_KEY: &str = "RUSTDESK_APPNAME";
+@@ -321,7 +321,7 @@ mod win {
+ 
+     // Used for privacy mode(magnifier impl).
+     pub const RUNTIME_BROKER_EXE: &'static str = "C:\\Windows\\System32\\RuntimeBroker.exe";
+-    pub const WIN_TOPMOST_INJECTED_PROCESS_EXE: &'static str = "RuntimeBroker_rustdesk.exe";
++    pub const WIN_TOPMOST_INJECTED_PROCESS_EXE: &'static str = "RuntimeBroker_mertegedestek.exe";
+ 
+     pub(super) fn schedule_verified_update_cleanup() -> std::io::Result<()> {
+         use windows::{
+@@ -364,7 +364,7 @@ mod win {
+             }
+         }
+         let _allow_err = Command::new("taskkill")
+-            .args(&["/F", "/IM", "RuntimeBroker_rustdesk.exe"])
++            .args(&["/F", "/IM", "RuntimeBroker_mertegedestek.exe"])
+             .creation_flags(winapi::um::winbase::CREATE_NO_WINDOW)
+             .output();
+         let _allow_err = std::fs::copy(src, &format!("{}\\{}", dir.to_string_lossy(), tgt));
+diff --git a/src/privacy_mode/win_topmost_window.rs b/src/privacy_mode/win_topmost_window.rs
+index c8f865e..0edd37e 100644
+--- a/src/privacy_mode/win_topmost_window.rs
++++ b/src/privacy_mode/win_topmost_window.rs
+@@ -30,7 +30,7 @@ use winapi::{
+ pub(super) const PRIVACY_MODE_IMPL: &str = "privacy_mode_impl_mag";
+ 
+ pub const ORIGIN_PROCESS_EXE: &'static str = "C:\\Windows\\System32\\RuntimeBroker.exe";
+-pub const WIN_TOPMOST_INJECTED_PROCESS_EXE: &'static str = "RuntimeBroker_rustdesk.exe";
++pub const WIN_TOPMOST_INJECTED_PROCESS_EXE: &'static str = "RuntimeBroker_mertegedestek.exe";
+ pub const INJECTED_PROCESS_EXE: &'static str = WIN_TOPMOST_INJECTED_PROCESS_EXE;
+ pub(super) const PRIVACY_WINDOW_CLASS: &'static str = "RustDeskPrivacyWindowClass";
+ pub(super) const PRIVACY_WINDOW_NAME: &'static str = "RustDeskPrivacyWindow";

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mertege Destek · Bağlan</title>
+<style>body{font:18px system-ui,sans-serif;background:#f1f5f9;color:#142338;margin:0;display:grid;min-height:100vh;place-items:center}main{background:white;padding:36px;border-radius:18px;width:min(440px,80vw);box-shadow:0 12px 40px #15294312}h1{font-size:28px;margin:0 0 12px}p{line-height:1.5;color:#4b5b70}label{display:block;margin:24px 0 8px;font-weight:600}input{box-sizing:border-box;width:100%;font:24px ui-monospace,monospace;padding:14px;border:1px solid #a8b6c8;border-radius:8px}button{width:100%;padding:14px;font:600 17px system-ui;border:0;border-radius:8px;margin-top:14px;background:#1766d4;color:white;cursor:pointer}button.secondary{background:#eaf1fb;color:#164c91}#status{min-height:1.5em;font-size:15px}small{color:#53637a;line-height:1.5;display:block;margin-top:20px}</style>
+<main><h1>Mertege Destek</h1><p>Müşterinin verdiği destek ID’sini yazın. Karşı tarafın onayıyla bağlantı kurulur.</p>
+<form id="support"><label for="peer">Destek ID’si</label><input id="peer" name="peer" inputmode="numeric" autocomplete="off" placeholder="Destek ID’si" required aria-describedby="status"><button type="submit">RustDesk ile bağlan</button><button class="secondary" type="button" id="relay">Relay üzerinden bağlan</button><p id="status" role="status" aria-live="polite"></p></form><small>Operatör için yerel bağlantı ekranı · Tarayıcı RustDesk’i açmak için izin isteyebilir. Müşteriye destek uygulaması gönderilir.</small></main>
+<script>
+'use strict';
+const server='rustdesk.mertege.cloud';
+const publicKey='+BSZqcXLNV9B7oUt6SDhRYH0WsEEA89Kqbryr7WtcGQ=';
+function connectionUrl(value,relay=false){
+ const id=value.replace(/\s/g,'');
+ if(!/^\d{6,16}$/.test(id)) throw new Error('Lütfen yalnız rakamlardan oluşan destek ID’sini yazın.');
+ return `rustdesk://connect/${id}${relay?'/r':''}@${server}?key=${encodeURIComponent(publicKey)}&request-approval=true`;
+}
+function connect(relay){
+ const status=document.getElementById('status');
+ try{const url=connectionUrl(document.getElementById('peer').value,relay); status.textContent='RustDesk açılıyor; karşı tarafın onayını bekleyin.';window.location.href=url;}
+ catch(error){status.textContent=error.message;document.getElementById('peer').focus();}
+}
+document.getElementById('support').addEventListener('submit',event=>{event.preventDefault();connect(false)});
+document.getElementById('relay').addEventListener('click',()=>connect(true));
+</script></html>

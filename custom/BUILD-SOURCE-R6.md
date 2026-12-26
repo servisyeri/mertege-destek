@@ -1,0 +1,11 @@
+# R6 branding candidate
+
+Pinned R4 source index remains immutable. Run prepare_branding_overlay.py with --source source --output branding-r6-overlay to compose verified R5 metadata with R6 version1.5.5.75, Windows icons and the dedicated MertegeDestek home panel. Requires prepare_metadata_overlay.py beside it and branding assets beside custom/. No authentication, crypto, approval policy, relay address/key or Windows service behavior is changed.
+
+In the owned MERTEGE-LAB build guest, root C:\MertegeLab contains the established offline R4 toolchain/source and source-overlay-manifest.json. Place branding-r6-overlay and build_branding_r6.py there and run its --attempt r6a supervisor. It verifies every old source member, backs up only the nine changed members, builds native Rust/Flutter/portable, then restores originals exactly and removes only its own new asset if its hash still matches. Inspect branding-r6a-result.json and output-r6a/compiled.json. A build result is not signing, elevated-session, iOS or customer acceptance. Preserve prior R4/R5 artifacts and do not publish an unsigned candidate automatically.
+
+The attended client has no persistent unattended setup. Its X close remains session-ending. Windows portable Accept and Elevate still requires native authorization/UAC. Existing installed stock RustDesk is the current path for user-approved persistent access; do not install this custom build as a second service without a separate namespace/service coexistence test.
+
+Validate the three inspect_version.py records with verify_pe_metadata.py --version 1.5.5.75; its default remains the historical R5 version. inspect_icon.py reads wrapper and runner icon resources as data without executing either PE.
+
+R6b corrects the inherited password hint (click approval only) and the Flutter title/CM icon. A full clean build still uses build_branding_r6.py and the current 9-member branding-r6-overlay. The lab-only build_branding_r6_ui.py uses branding-r6b-overlay and may reuse only the byte-identical, natively inspected R6a Rust DLL; it checks both copies and unchanged native build inputs before Flutter/portable rebuild. Any mismatch requires the ordinary full build. This optional cache is not required for a source consumer. R6a binaries and source v3 remain a separate dated receipt; the final R6b source archive is v4.
