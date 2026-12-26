@@ -137,10 +137,32 @@ def main():
                'signed': False, 'customerAccepted': False, 'coldBuild': False,
                'toolchainSource': 'existing pinned offline lab toolchain and caches'}
     code = 1
+    original_lock = None
+    lock_path = root / 'source/flutter/pubspec.lock'
+    canonical_lock = (checkout / 'source/flutter/pubspec.lock').read_bytes()
+    known_canonical = '7cc8954805c2d98afea0f46285b6b21c6fd3b19e8b7780bf6b70baaade928f7a'
+    known_quoted = 'd8737a0d2858cdd741f7364e0873a9f31e1ca6db349143cbec8f8e6e8d704c7f'
     try:
         subprocess.run([sys.executable, '-X', 'utf8', str(checkout / 'ci/verify_source.py')], check=True)
+        # Flutter's earlier pub operation quoted exactly two identical git-ref scalars.
+        # Only this measured byte pair is admitted; dependency changes fail closed.
+        if lock_path.read_bytes() != canonical_lock:
+            if sha(lock_path) != known_quoted or hashlib.sha256(canonical_lock).hexdigest() != known_canonical:
+                raise ValueError('Unrecognized dependency lock drift')
+            original_lock = lock_path.read_bytes()
+            before = root / ('ci-build-' + args.run_id + '-pubspec-before.lock')
+            with before.open('xb') as f:
+                f.write(original_lock)
+            lock_path.write_bytes(canonical_lock)
+            receipt['lockPreparation'] = {'reason': 'two scalar quoting differences only',
+                                          'beforeSha256': known_quoted, 'compileSha256': known_canonical}
         receipt['nativeSourceFilesVerified'] = verify_native_source(checkout, root)
         build(root, attempt, checkout / 'branding-r6-overlay')
+        if lock_path.read_bytes() != canonical_lock:
+            if sha(lock_path) != known_quoted or hashlib.sha256(canonical_lock).hexdigest() != known_canonical:
+                raise ValueError('Unexpected dependency change during compilation')
+            lock_path.write_bytes(canonical_lock)
+            receipt['flutterReformattedLock'] = True
         receipt['nativeSourceFilesRestored'] = verify_native_source(checkout, root)
         output = root / ('output-' + attempt)
         inspector = load_module(checkout / 'build-lab/inspect_version.py', 'inspect_ci_pe')
@@ -163,6 +185,14 @@ def main():
         import traceback
         traceback.print_exc()
     finally:
+        if original_lock is not None:
+            current = sha(lock_path)
+            if current not in {known_canonical, known_quoted}:
+                code = 1
+                receipt['originalLockRestored'] = False
+            else:
+                lock_path.write_bytes(original_lock)
+                receipt['originalLockRestored'] = sha(lock_path) == known_quoted
         receipt['exitCode'] = code
         receipt['compiled'] = code == 0
         receipt['finishedAt'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
